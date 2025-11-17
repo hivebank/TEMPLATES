@@ -1,0 +1,10 @@
+Screenshots Directory
+
+Add your game screenshots here:
+- menu.png - Game selection menu
+- snake.png - Snake gameplay
+- flappy.png - Flappy Bird gameplay
+- memory.png - Memory Match gameplay
+- breakout.png - Breakout gameplay
+- invaders.png - Space Invaders gameplay
+- pwa-install.png - PWA installation prompt

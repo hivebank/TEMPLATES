@@ -1,0 +1,16 @@
+feedparser==6.0.10
+requests==2.31.0
+PyPDF2==3.0.1
+Pillow==10.1.0
+
+# Optional dependencies (uncomment as needed)
+# pyttsx3==2.90  # Offline TTS
+# gTTS==2.4.0  # Google Translate TTS
+# pdfplumber==0.10.3  # Better PDF extraction
+# selenium==4.15.2  # Advanced screenshot capture
+# webdriver-manager==4.0.1  # Auto-manage browser drivers
+
+# For AI-powered features
+# openai==1.3.7  # OpenAI API
+# transformers==4.35.2  # Hugging Face transformers
+# torch==2.1.1  # PyTorch for ML models

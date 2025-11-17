@@ -1,0 +1,8 @@
+Screenshots Directory
+
+Add your application screenshots here:
+- login.png - Login page
+- dashboard.png - Dashboard view
+- products.png - Products management
+- admin.png - Admin dashboard
+- product-modal.png - Product create/edit modal

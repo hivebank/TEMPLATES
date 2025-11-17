@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <style>
+        body { margin: 0; padding: 20px; background: #1a1a1a; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; font-family: Arial; color: white; }
+        #gameCanvas { border: 3px solid #4CAF50; background: #000; }
+        .info { margin: 20px; text-align: center; }
+        .score { font-size: 24px; margin: 10px 0; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background: #4CAF50; color: white; border: none; border-radius: 5px; margin: 5px; }
+        button:hover { background: #45a049; }
+        .controls { margin: 10px; color: #888; }
+    </style>
+</head>
+<body>
+    <div class="info">
+        <h1>🐍 Snake Game</h1>
+        <div class="score">Score: <span id="score">0</span> | High: <span id="highScore">0</span></div>
+        <div class="controls">Use Arrow Keys or WASD to move</div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div>
+        <button onclick="game.restart()">Restart</button>
+        <button onclick="sound.toggle(); this.textContent = sound.enabled ? '🔊 Sound On' : '🔇 Sound Off'">🔊 Sound On</button>
+        <button onclick="location.href='../..'">Back to Menu</button>
+    </div>
+
+    <script src="../../engine/game.js"></script>
+    <script src="../../engine/storage.js"></script>
+    <script src="../../engine/sound.js"></script>
+    <script>
+        const sound = new GameSound();
+
+        class SnakeGame extends GameEngine {
+            constructor() {
+                super('gameCanvas', 600, 600);
+                this.gridSize = 20;
+                this.tileCount = this.width / this.gridSize;
+                this.restart();
+                this.gameLoop();
+            }
+
+            restart() {
+                this.snake = [{ x: 10, y: 10 }];
+                this.dx = 1;
+                this.dy = 0;
+                this.food = this.randomFood();
+                this.score = 0;
+                this.gameOver = false;
+                this.speed = 10;
+                this.frameCount = 0;
+                this.updateScore();
+            }
+
+            randomFood() {
+                let food;
+                do {
+                    food = {
+                        x: this.randomInt(0, this.tileCount - 1),
+                        y: this.randomInt(0, this.tileCount - 1)
+                    };
+                } while (this.snake.some(s => s.x === food.x && s.y === food.y));
+                return food;
+            }
+
+            update() {
+                if (this.gameOver) return;
+
+                // Input
+                if (this.keys.ArrowUp || this.keys.w || this.keys.W) { if (this.dy === 0) { this.dx = 0; this.dy = -1; } }
+                if (this.keys.ArrowDown || this.keys.s || this.keys.S) { if (this.dy === 0) { this.dx = 0; this.dy = 1; } }
+                if (this.keys.ArrowLeft || this.keys.a || this.keys.A) { if (this.dx === 0) { this.dx = -1; this.dy = 0; } }
+                if (this.keys.ArrowRight || this.keys.d || this.keys.D) { if (this.dx === 0) { this.dx = 1; this.dy = 0; } }
+
+                this.frameCount++;
+                if (this.frameCount < 60 / this.speed) return;
+                this.frameCount = 0;
+
+                // Move snake
+                const head = { x: this.snake[0].x + this.dx, y: this.snake[0].y + this.dy };
+
+                // Check collision with walls
+                if (head.x < 0 || head.x >= this.tileCount || head.y < 0 || head.y >= this.tileCount) {
+                    this.endGame();
+                    return;
+                }
+
+                // Check collision with self
+                if (this.snake.some(s => s.x === head.x && s.y === head.y)) {
+                    this.endGame();
+                    return;
+                }
+
+                this.snake.unshift(head);
+
+                // Check if ate food
+                if (head.x === this.food.x && head.y === this.food.y) {
+                    this.score += 10;
+                    this.food = this.randomFood();
+                    this.updateScore();
+                    sound.playScore();
+                } else {
+                    this.snake.pop();
+                }
+            }
+
+            draw() {
+                this.clear('#000');
+
+                // Draw grid
+                this.ctx.strokeStyle = '#1a1a1a';
+                for (let i = 0; i < this.tileCount; i++) {
+                    for (let j = 0; j < this.tileCount; j++) {
+                        this.ctx.strokeRect(i * this.gridSize, j * this.gridSize, this.gridSize, this.gridSize);
+                    }
+                }
+
+                // Draw snake
+                this.snake.forEach((segment, index) => {
+                    const color = index === 0 ? '#4CAF50' : '#66BB6A';
+                    this.drawRect(segment.x * this.gridSize, segment.y * this.gridSize, this.gridSize - 2, this.gridSize - 2, color);
+                });
+
+                // Draw food
+                this.drawCircle(this.food.x * this.gridSize + this.gridSize / 2, this.food.y * this.gridSize + this.gridSize / 2, this.gridSize / 2 - 2, '#FF5722');
+
+                // Draw game over
+                if (this.gameOver) {
+                    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    this.ctx.fillRect(0, 0, this.width, this.height);
+                    this.drawText('GAME OVER', this.width / 2, this.height / 2 - 20, '#fff', 48, 'center');
+                    this.drawText(`Final Score: ${this.score}`, this.width / 2, this.height / 2 + 30, '#fff', 24, 'center');
+                    this.drawText('Press R to Restart', this.width / 2, this.height / 2 + 70, '#aaa', 20, 'center');
+                }
+            }
+
+            endGame() {
+                this.gameOver = true;
+                sound.playDeath();
+                if (GameStorage.saveScore('snake', this.score)) {
+                    this.updateScore();
+                }
+            }
+
+            updateScore() {
+                document.getElementById('score').textContent = this.score;
+                document.getElementById('highScore').textContent = GameStorage.getScore('snake');
+            }
+
+            gameLoop() {
+                this.update();
+                this.draw();
+
+                if (this.keys.r || this.keys.R) {
+                    this.restart();
+                }
+
+                requestAnimationFrame(() => this.gameLoop());
+            }
+        }
+
+        const game = new SnakeGame();
+    </script>
+</body>
+</html>

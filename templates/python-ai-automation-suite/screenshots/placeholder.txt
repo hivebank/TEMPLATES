@@ -1,0 +1,9 @@
+Screenshots Directory
+
+Add your application screenshots here:
+- cli-help.png - CLI help screen
+- rss-output.png - RSS ingestion output
+- video-concat.png - Video concatenation process
+- screenshot-capture.png - Screenshot automation
+- pdf-summary.png - PDF summarization output
+- automation-pipeline.png - Complete pipeline execution

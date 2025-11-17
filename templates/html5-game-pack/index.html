@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2c3e50">
+    <title>HTML5 Game Pack</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/assets/images/icon.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            padding: 20px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .game-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .game-card h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .game-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        .game-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .high-score {
+            margin-top: 1rem;
+            padding: 0.5rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .install-btn {
+            display: none;
+            margin: 2rem auto;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .install-btn:hover {
+            background: #229954;
+        }
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .games-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 HTML5 Game Pack</h1>
+
+        <button id="installBtn" class="install-btn">📥 Install as App</button>
+
+        <div class="games-grid">
+            <div class="game-card" onclick="location.href='games/snake/index.html'">
+                <div class="game-icon">🐍</div>
+                <h2>Snake</h2>
+                <p>Classic snake game. Eat food, grow longer, don't hit the walls!</p>
+                <div class="high-score">High Score: <span id="snake-score">0</span></div>
+            </div>
+
+            <div class="game-card" onclick="location.href='games/flappy/index.html'">
+                <div class="game-icon">🐦</div>
+                <h2>Flappy Bird</h2>
+                <p>Tap to flap and navigate through pipes. How far can you go?</p>
+                <div class="high-score">High Score: <span id="flappy-score">0</span></div>
+            </div>
+
+            <div class="game-card" onclick="location.href='games/memory/index.html'">
+                <div class="game-icon">🎴</div>
+                <h2>Memory Match</h2>
+                <p>Find matching pairs of cards. Test your memory!</p>
+                <div class="high-score">Best Time: <span id="memory-score">-</span>s</div>
+            </div>
+
+            <div class="game-card" onclick="location.href='games/breakout/index.html'">
+                <div class="game-icon">🧱</div>
+                <h2>Breakout</h2>
+                <p>Break all the bricks with your paddle and ball!</p>
+                <div class="high-score">High Score: <span id="breakout-score">0</span></div>
+            </div>
+
+            <div class="game-card" onclick="location.href='games/invaders/index.html'">
+                <div class="game-icon">👾</div>
+                <h2>Space Invaders</h2>
+                <p>Defend Earth from alien invasion! Classic arcade action.</p>
+                <div class="high-score">High Score: <span id="invaders-score">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="engine/storage.js"></script>
+    <script>
+        // Load high scores
+        document.getElementById('snake-score').textContent = GameStorage.getScore('snake');
+        document.getElementById('flappy-score').textContent = GameStorage.getScore('flappy');
+        document.getElementById('memory-score').textContent = GameStorage.getScore('memory') || '-';
+        document.getElementById('breakout-score').textContent = GameStorage.getScore('breakout');
+        document.getElementById('invaders-score').textContent = GameStorage.getScore('invaders');
+
+        // PWA install prompt
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('installBtn').style.display = 'block';
+        });
+
+        document.getElementById('installBtn').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                document.getElementById('installBtn').style.display = 'none';
+            }
+        });
+
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+Screenshots Directory
+
+Add your application screenshots here:
+- home.png - Home page
+- login.png - Login page
+- register.png - Registration page
+- dashboard.png - User dashboard
+- upload.png - File upload page
+- files.png - File listing page

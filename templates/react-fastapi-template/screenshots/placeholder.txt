@@ -1,0 +1,7 @@
+Screenshots Directory
+
+Add your application screenshots here:
+- login.png - Login page screenshot
+- dashboard.png - Dashboard view
+- items.png - Items CRUD interface
+- api-docs.png - FastAPI interactive documentation
